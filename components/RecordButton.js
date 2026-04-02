@@ -31,16 +31,20 @@ export default function RecordButton({ onTasksSaved, currentUser }) {
     let accumulated = ''
 
     recognition.onresult = (e) => {
+      // Rebuild from scratch every event — avoids duplicate words when
+      // the browser re-fires old results with a reset resultIndex
+      let finalText = ''
       let interim = ''
-      for (let i = e.resultIndex; i < e.results.length; i++) {
+      for (let i = 0; i < e.results.length; i++) {
         const t = e.results[i][0].transcript
         if (e.results[i].isFinal) {
-          accumulated += t + ' '
+          finalText += t + ' '
         } else {
           interim = t
         }
       }
-      setFinalTranscript(accumulated)
+      accumulated = finalText
+      setFinalTranscript(finalText)
       setInterimText(interim)
     }
 
